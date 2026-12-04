@@ -16,7 +16,7 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.zmatik.islamicapp",
       "buildNumber": "1",
       "icon": "./assets/icon.png",
