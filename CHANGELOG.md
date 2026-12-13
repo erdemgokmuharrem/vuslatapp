@@ -2,6 +2,59 @@
 
 ## 2026-12-13
 
+### 51 historic shrines and lodges added (`2734df7`)
+
+The places screens held six hand-written records. They now hold 54: the three
+Istanbul mosques as before, plus 51 tombs and dervish lodges from across Türkiye
+— Mevlânâ, Şems-i Tebrîzî, Sadreddin Konevî, Hacı Bektâş-ı Velî, Hacı Bayrâm-ı
+Velî, Yunus Emre, Somuncu Baba, Akşemseddin, Veysel Karanî, Sarı Saltuk, the
+Bursa sultans, the Istanbul Mevlevîhâneleri, and the rest.
+
+**No coordinate was invented.** Every one comes from OpenStreetMap via Nominatim
+and had to clear three filters: the result must land in the expected province,
+it must not be a street / neighbourhood / school / apartment, and every
+distinctive word of the name must appear in the OSM record. Titles alone
+(sultan, efendi, paşa, gazi, veli) do not count as distinctive — that rule is
+what stops a search for "Eyüp Sultan Türbesi" from silently accepting "Sultan
+Reşad Türbesi", which an earlier pass did accept. Eight records where OSM
+carries the complex under its mosque's name (Hacı Bayram Veli Camii, Hz. Yuşa
+Camii, Akşemseddin Camii…) were opened and confirmed one by one; the tomb sits
+in the same courtyard, so the coordinate is off by tens of metres at most.
+
+Twenty-one candidates OpenStreetMap does not carry — Sokollu Mehmed Paşa, the
+Karagümrük Cerrahi âsitânesi, Şahkulu Sultan Dergâhı, Özbekler Tekkesi, Abdal
+Musa and others — were left out rather than guessed at. They are listed in
+`store-tools/places/README.md` so they can be added if a trustworthy coordinate
+turns up.
+
+New files: `src/data/historicPlaces.ts` (generated) and `store-tools/places/`
+in the outer repo (candidate list, geocoder, generator, raw results).
+
+OpenStreetMap data is ODbL and attribution is required, so both screens now
+show `osm_attribution` under the refresh button.
+
+Three things surfaced while doing this and are fixed in the same commit:
+
+- **Telli Baba Türbesi had the wrong coordinate.** Its address and position
+  pointed at Fatih; the shrine is on the Rumelian shore in Sarıyer. Flagged in
+  the previous session, resolved here from OSM rather than by guessing.
+- **`km uzaklıkta` was still hardcoded Turkish** in both screens, in all five
+  languages — missed in the previous pass. Now `t('km_away')` with a `{{km}}`
+  placeholder.
+- **The shrines screen was still titled "of Istanbul"** while the list now spans
+  the country. Retitled to "Tarihi Türbe ve Tekkeler" and its four translations,
+  in the screen, the guide card and `guideData.ts`.
+
+Place names stay Turkish, since they are proper nouns. Descriptions are stored
+as `{ tr, en }` and resolved against `i18n.language`, falling back to English
+for de/fr/ru — the same arrangement the du'a and hadith collections already use.
+
+Locale files went 322 → 325 keys; the five key sets were diffed and are
+identical. `tsc --noEmit` clean, `expo-doctor` 18/18, and both platform bundles
+export and contain the new strings.
+
+## 2026-12-13
+
 ### Store-readiness fixes before the first production build (`e1c90b7`)
 
 Everything here came out of reading the code against what the store listings
