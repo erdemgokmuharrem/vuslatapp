@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert, Dimensions, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, Dimensions, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
@@ -105,6 +105,12 @@ export const QiblaScreen = () => {
       <IslamicBackground>
         <SafeAreaView style={[styles.centerContainer, { backgroundColor: 'transparent' }]}>
           <Text style={[styles.errorText, { color: theme.textColor }]}>{error}</Text>
+          <TouchableOpacity
+            style={[styles.settingsButton, { backgroundColor: theme.primaryColor }]}
+            onPress={() => Linking.openSettings()}
+          >
+            <Text style={styles.settingsButtonText}>{t('open_settings')}</Text>
+          </TouchableOpacity>
         </SafeAreaView>
       </IslamicBackground>
     );
@@ -276,6 +282,17 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 16,
+  },
+  settingsButton: {
+    marginTop: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+  },
+  settingsButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
   errorText: {
     fontSize: 16,
