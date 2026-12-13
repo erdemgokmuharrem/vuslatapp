@@ -2,6 +2,30 @@
 
 ## 2026-12-13
 
+### Location-denied paths made legible (`eadf7b2`, `2419648`)
+
+Found while writing the store review answers, by asking what a reviewer sees if
+they decline the location prompt — which App Store reviewers routinely do.
+
+The prayer times screen showed **`Location data is required`**: a raw English
+`throw` from `prayerTimesApi`, rendered verbatim, untranslated in all five
+languages, beside a Retry button that could not possibly help since retrying
+does not change a denied permission.
+
+`usePrayerTimesStore` now checks for a missing location before it calls the API
+and sets a translatable code — `error_location_denied` or
+`error_prayer_times_failed` — instead of a raw message. The screen translates
+the code, and when the cause is the permission it offers "Open Settings"
+(`Linking.openSettings()`) rather than a dead Retry. The qibla screen already
+had a translated message but no way out of it; it got the same button.
+
+Three keys added to all five locales (325 → 328), key sets diffed and identical.
+
+This does **not** make the app work without location — prayer times and qibla
+need coordinates and there is still no manual city entry. It only stops the
+failure from looking like a crash. The manual-city option is written up as the
+remaining risk in `store-metadata/inceleme-formlari.md`.
+
 ### 51 historic shrines and lodges added (`2734df7`)
 
 The places screens held six hand-written records. They now hold 54: the three
