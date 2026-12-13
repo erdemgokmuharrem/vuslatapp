@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import {
   AppState,
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator,
-  ScrollView, Switch, RefreshControl
+  ScrollView, Switch, RefreshControl, Linking
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { formatTimeString } from '../utils/formatTime';
@@ -125,10 +125,18 @@ export const PrayerTimesScreen = () => {
             <ActivityIndicator size="large" color={theme.primaryColor} style={styles.loader} />
           ) : error ? (
             <View style={styles.errorContainer}>
-              <Text style={[styles.errorText, { color: theme.textColor }]}>{error}</Text>
-              <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primaryColor }]} onPress={fetchPrayerTimesForToday}>
-                <Text style={styles.retryButtonText}>{t('retry')}</Text>
-              </TouchableOpacity>
+              <Text style={[styles.errorText, { color: theme.textColor }]}>
+                {t(error, { defaultValue: t('error_prayer_times_failed') })}
+              </Text>
+              {error === 'error_location_denied' ? (
+                <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primaryColor }]} onPress={() => Linking.openSettings()}>
+                  <Text style={styles.retryButtonText}>{t('open_settings')}</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primaryColor }]} onPress={fetchPrayerTimesForToday}>
+                  <Text style={styles.retryButtonText}>{t('retry')}</Text>
+                </TouchableOpacity>
+              )}
             </View>
           ) : (
             <>

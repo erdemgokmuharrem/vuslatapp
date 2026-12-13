@@ -58,11 +58,18 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
             location = await getCurrentLocation();
             set({ location });
           }
-          
+
+          // Konum yoksa API'yi hiç çağırma: aksi halde ekranda ham İngilizce
+          // "Location data is required" görünüyordu. Ekran bu kodu çeviriyor.
+          if (!location) {
+            set({ error: 'error_location_denied' });
+            return;
+          }
+
           // Fetch prayer times for today
           const prayerTimes = await fetchPrayerTimes(
             new Date(),
-            location || undefined,
+            location,
             get().calculationMethod
           );
           
@@ -71,10 +78,11 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
             get().updateNextPrayer();
             await get().schedulePrayerNotifications();
           } else {
-            set({ error: 'Failed to fetch prayer times' });
+            set({ error: 'error_prayer_times_failed' });
           }
         } catch (error) {
-          set({ error: error instanceof Error ? error.message : 'An unknown error occurred' });
+          logger.error('Error fetching prayer times:', error);
+          set({ error: 'error_prayer_times_failed' });
         } finally {
           set({ isLoading: false });
         }
@@ -89,11 +97,16 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
             location = await getCurrentLocation();
             set({ location });
           }
-          
+
+          if (!location) {
+            set({ error: 'error_location_denied' });
+            return;
+          }
+
           // Fetch prayer times for the specified date
           const prayerTimes = await fetchPrayerTimes(
             date,
-            location || undefined,
+            location,
             get().calculationMethod
           );
           
@@ -101,10 +114,11 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
             set({ prayerTimes });
             get().updateNextPrayer();
           } else {
-            set({ error: 'Failed to fetch prayer times' });
+            set({ error: 'error_prayer_times_failed' });
           }
         } catch (error) {
-          set({ error: error instanceof Error ? error.message : 'An unknown error occurred' });
+          logger.error('Error fetching prayer times for date:', error);
+          set({ error: 'error_prayer_times_failed' });
         } finally {
           set({ isLoading: false });
         }
