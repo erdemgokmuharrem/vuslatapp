@@ -23,7 +23,7 @@ const COUNTER_SIZE = width * 0.72;
 export const TasbihScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<TasbihScreenNavigationProp>();
-  const { count, goal, vibrationEnabled, soundEnabled, increment, decrement, reset, toggleVibration, toggleSound } = useTasbihStore();
+  const { count, goal, vibrationEnabled, increment, decrement, reset, toggleVibration } = useTasbihStore();
   const { getThemeObject } = useThemeStore();
   const { scaledSize } = useFontSizeStore();
   const theme = getThemeObject();
@@ -146,9 +146,9 @@ export const TasbihScreen = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Titreşim & Ses ayarları */}
+        {/* Titreşim ayarı */}
         <View style={[styles.settingsContainer, { backgroundColor: theme.cardBackgroundColor }]}>
-          <View style={styles.settingRow}>
+          <View style={[styles.settingRow, styles.settingRowLast]}>
             <View style={styles.settingLeft}>
               <Ionicons name="phone-portrait-outline" size={20} color={theme.primaryColor} />
               <Text style={[styles.settingText, { color: theme.textColor, fontSize: scaledSize(15) }]}>
@@ -158,21 +158,6 @@ export const TasbihScreen = () => {
             <Switch
               value={vibrationEnabled}
               onValueChange={toggleVibration}
-              trackColor={{ false: '#767577', true: theme.primaryColor }}
-              thumbColor="#f4f3f4"
-            />
-          </View>
-
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.settingLeft}>
-              <Ionicons name="volume-medium-outline" size={20} color={theme.primaryColor} />
-              <Text style={[styles.settingText, { color: theme.textColor, fontSize: scaledSize(15) }]}>
-                {t('tasbih_sound')}
-              </Text>
-            </View>
-            <Switch
-              value={soundEnabled}
-              onValueChange={toggleSound}
               trackColor={{ false: '#767577', true: theme.primaryColor }}
               thumbColor="#f4f3f4"
             />

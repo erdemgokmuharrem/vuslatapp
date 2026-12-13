@@ -74,8 +74,11 @@ class LocationService {
     return degrees * (Math.PI / 180);
   }
 
-  // Sample data - In production, this would come from a real API
-  private getSampleMosques(): PlaceOfWorship[] {
+  // Elle derlenmiş, sabit bir liste: İstanbul'un seçilmiş tarihi camileri.
+  // Gerçek bir "yakındaki mekânlar" araması DEĞİL — kullanıcının konumu yalnızca
+  // her kaydın uzaklığını hesaplayıp listeyi sıralamak için kullanılır.
+  // Ekran adları da bunu söylüyor (i18n: historic_mosques / historic_tombs).
+  private historicMosqueList(): PlaceOfWorship[] {
     return [
       {
         id: 'mosque_1',
@@ -83,7 +86,7 @@ class LocationService {
         type: 'mosque',
         coordinates: { latitude: 41.0055, longitude: 28.9769 },
         address: 'Sultanahmet, Atmeydanı Cd. No:7, 34122 Fatih/İstanbul',
-        description: 'Mimar Sinan\'ın eseri olan tarihi cami',
+        description: 'Sedefkâr Mehmed Ağa\'nın eseri, 1609-1617',
         phone: '+90 212 458 44 68'
       },
       {
@@ -92,7 +95,7 @@ class LocationService {
         type: 'mosque',
         coordinates: { latitude: 41.0166, longitude: 28.9644 },
         address: 'Süleymaniye, Prof. Sıddık Sami Onar Cd. No:1, 34116 Fatih/İstanbul',
-        description: 'Osmunun en büyük camilerinden biri',
+        description: 'Mimar Sinan\'ın eseri, Osmanlı\'nın en büyük camilerinden biri',
         phone: '+90 212 514 56 60'
       },
       {
@@ -106,7 +109,8 @@ class LocationService {
     ];
   }
 
-  private getSampleTombs(): PlaceOfWorship[] {
+  // Aynı şekilde sabit liste; bkz. historicMosqueList().
+  private historicTombList(): PlaceOfWorship[] {
     return [
       {
         id: 'tomb_1',
@@ -135,14 +139,14 @@ class LocationService {
     ];
   }
 
-  async getNearbyMosques(userLocation?: LocationCoords): Promise<PlaceOfWorship[]> {
+  async getHistoricMosques(userLocation?: LocationCoords): Promise<PlaceOfWorship[]> {
     try {
       const location = userLocation || await this.getCurrentLocation();
       if (!location) {
-        return this.getSampleMosques();
+        return this.historicMosqueList();
       }
 
-      const mosques = this.getSampleMosques();
+      const mosques = this.historicMosqueList();
       
       // Calculate distances and sort by proximity
       const mosquesWithDistance = mosques.map(mosque => ({
@@ -153,18 +157,18 @@ class LocationService {
       return mosquesWithDistance.sort((a, b) => (a.distance || 0) - (b.distance || 0));
     } catch (error) {
       logger.error('Error getting nearby mosques:', error);
-      return this.getSampleMosques();
+      return this.historicMosqueList();
     }
   }
 
-  async getNearbyTombs(userLocation?: LocationCoords): Promise<PlaceOfWorship[]> {
+  async getHistoricTombs(userLocation?: LocationCoords): Promise<PlaceOfWorship[]> {
     try {
       const location = userLocation || await this.getCurrentLocation();
       if (!location) {
-        return this.getSampleTombs();
+        return this.historicTombList();
       }
 
-      const tombs = this.getSampleTombs();
+      const tombs = this.historicTombList();
       
       // Calculate distances and sort by proximity
       const tombsWithDistance = tombs.map(tomb => ({
@@ -175,7 +179,7 @@ class LocationService {
       return tombsWithDistance.sort((a, b) => (a.distance || 0) - (b.distance || 0));
     } catch (error) {
       logger.error('Error getting nearby tombs:', error);
-      return this.getSampleTombs();
+      return this.historicTombList();
     }
   }
 

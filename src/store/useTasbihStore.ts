@@ -14,14 +14,12 @@ interface TasbihState {
   count: number;
   goal: number | null;
   vibrationEnabled: boolean;
-  soundEnabled: boolean;
   stats: TasbihStats;
   increment: () => void;
   decrement: () => void;
   reset: () => void;
   setGoal: (goal: number | null) => void;
   toggleVibration: () => void;
-  toggleSound: () => void;
   updateStats: () => void;
 }
 
@@ -31,7 +29,6 @@ export const useTasbihStore = create<TasbihState>()(
       count: 0,
       goal: null,
       vibrationEnabled: true,
-      soundEnabled: false,
       stats: {
         daily: 0,
         weekly: 0,
@@ -54,9 +51,6 @@ export const useTasbihStore = create<TasbihState>()(
       },
       toggleVibration: () => {
         set((state) => ({ vibrationEnabled: !state.vibrationEnabled }));
-      },
-      toggleSound: () => {
-        set((state) => ({ soundEnabled: !state.soundEnabled }));
       },
       updateStats: () => {
         const now = new Date();

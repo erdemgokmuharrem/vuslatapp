@@ -44,10 +44,10 @@ export const NearbyTombsScreen = () => {
       const location = await locationService.getCurrentLocation();
       setUserLocation(location);
       
-      const nearbyTombs = await locationService.getNearbyTombs(location || undefined);
+      const nearbyTombs = await locationService.getHistoricTombs(location || undefined);
       setTombs(nearbyTombs);
     } catch (error) {
-      Alert.alert('Hata', 'Yakındaki türbeler yüklenirken bir hata oluştu.');
+      Alert.alert(t('error'), t('places_load_error'));
     } finally {
       setLoading(false);
     }
@@ -93,17 +93,17 @@ export const NearbyTombsScreen = () => {
         >
           <Ionicons name="navigate" size={20} color={theme.primaryColor} />
           <Text style={[styles.actionButtonText, { color: theme.primaryColor }]}>
-            Yol Tarifi
+            {t('directions')}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: theme.primaryColor + '20' }]}
-          onPress={() => Alert.alert('Ziyaret Duası', 'السَّلَامُ عَلَيْكُمْ دَارَ قَوْمٍ مُؤْمِنِينَ\n\nEsselâmü aleyküm dâra kavmin mü\'minîn')}
+          onPress={() => Alert.alert(t('visit_dua'), 'السَّلَامُ عَلَيْكُمْ دَارَ قَوْمٍ مُؤْمِنِينَ\n\nEsselâmü aleyküm dâra kavmin mü\'minîn')}
         >
           <Ionicons name="flower" size={20} color={theme.primaryColor} />
           <Text style={[styles.actionButtonText, { color: theme.primaryColor }]}>
-            Dua
+            {t('dua')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -118,7 +118,7 @@ export const NearbyTombsScreen = () => {
             <Ionicons name="arrow-back" size={24} color={theme.primaryColor} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: theme.textColor }]}>
-            Yakındaki Türbeler
+            {t('historic_tombs')}
           </Text>
           <TouchableOpacity onPress={() => setShowMap(!showMap)}>
             <Ionicons 
@@ -133,7 +133,7 @@ export const NearbyTombsScreen = () => {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.primaryColor} />
             <Text style={[styles.loadingText, { color: theme.textColor }]}>
-              Yakındaki türbeler aranıyor...
+              {t('loading')}
             </Text>
           </View>
         ) : (
@@ -172,22 +172,16 @@ export const NearbyTombsScreen = () => {
               >
                 <View style={styles.infoCard}>
                   <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
-                    {userLocation 
-                      ? `${tombs.length} türbe bulundu`
-                      : 'Konum izni verilmediği için örnek türbeler gösteriliyor'
-                    }
+                    {userLocation ? t('places_with_distance') : t('places_enable_location')}
                   </Text>
                 </View>
 
                 <View style={[styles.visitCard, { backgroundColor: theme.cardBackgroundColor }]}>
                   <Text style={[styles.visitTitle, { color: theme.primaryColor }]}>
-                    Türbe Ziyareti Adabı
+                    {t('tomb_visit_etiquette')}
                   </Text>
                   <Text style={[styles.visitText, { color: theme.textColor }]}>
-                    • Temiz ve saygılı bir şekilde ziyaret edin{'\n'}
-                    • Sessizce dua edin{'\n'}
-                    • Büyüklerimizi rahmetle anın{'\n'}
-                    • Ziyaret duasını okuyun
+                    {t('tomb_visit_etiquette_items')}
                   </Text>
                 </View>
 
@@ -199,7 +193,7 @@ export const NearbyTombsScreen = () => {
                 >
                   <Ionicons name="refresh" size={20} color="white" />
                   <Text style={styles.refreshButtonText}>
-                    Yenile
+                    {t('refresh')}
                   </Text>
                 </TouchableOpacity>
               </ScrollView>

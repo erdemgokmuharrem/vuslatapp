@@ -21,14 +21,13 @@
       "buildNumber": "1",
       "icon": "./assets/icon.png",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak, ayrıca yakınınızdaki cami ve türbeleri göstermek için konumunuza erişmek istiyoruz.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak, ayrıca yakınınızdaki cami ve türbeleri göstermek için konumunuza erişmek istiyoruz.",
+        "NSLocationWhenInUseUsageDescription": "Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuza erişmek istiyoruz.",
         "UIBackgroundModes": [
           "audio"
         ],
-        "NSLocationAlwaysUsageDescription": "Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak, ayrıca yakınınızdaki cami ve türbeleri göstermek için konumunuza erişmek istiyoruz.",
         "NSMotionUsageDescription": "Kıble pusulasının yönü doğru göstermesi için cihazınızın hareket ve pusula sensörlerine erişmesi gerekir.",
-        "NSUserNotificationsUsageDescription": "Bu uygulama namaz vakitleri ve günlük hatırlatmalar için bildirim gönderir."
+        "NSUserNotificationsUsageDescription": "Bu uygulama namaz vakitleri ve günlük hatırlatmalar için bildirim gönderir.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -44,10 +43,7 @@
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
         "WAKE_LOCK",
-        "FOREGROUND_SERVICE",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "MODIFY_AUDIO_SETTINGS",
         "com.google.android.gms.permission.AD_ID"
       ],
       "edgeToEdgeEnabled": true,

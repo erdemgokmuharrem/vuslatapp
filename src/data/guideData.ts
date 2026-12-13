@@ -213,14 +213,14 @@ export const guideData: { [key: string]: GuideContent } = {
     ]
   },
 
-  nearby_mosques: {
-    id: 'nearby_mosques',
-    title: 'Yakındaki Camiler',
-    content: 'Konumunuza yakın camileri bulun ve namaz vakitlerini öğrenin',
+  historic_mosques: {
+    id: 'historic_mosques',
+    title: 'İstanbul\'un Tarihi Camileri',
+    content: 'Seçilmiş tarihi camiler, haritada ve bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
-        title: 'Cami Arama',
-        content: 'GPS konumunuzu kullanarak yakındaki camileri bulabilirsiniz. Bu özellik için konum izni gereklidir.'
+        title: 'Liste',
+        content: 'Uygulamada seçilmiş tarihi camilerden oluşan bir liste bulunur. Konum izni verdiğinizde her biri, bulunduğunuz yere olan uzaklığına göre sıralanır.'
       },
       {
         title: 'Cami Bilgileri',
@@ -233,10 +233,10 @@ export const guideData: { [key: string]: GuideContent } = {
     ]
   },
 
-  nearby_tombs: {
-    id: 'nearby_tombs',
-    title: 'Yakındaki Türbeler',
-    content: 'Konumunuza yakın türbe ve ziyaret yerleri',
+  historic_tombs: {
+    id: 'historic_tombs',
+    title: 'İstanbul\'un Tarihi Türbeleri',
+    content: 'Seçilmiş tarihi türbeler, haritada ve bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
         title: 'Türbe Ziyareti',

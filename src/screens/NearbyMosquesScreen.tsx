@@ -44,10 +44,10 @@ export const NearbyMosquesScreen = () => {
       const location = await locationService.getCurrentLocation();
       setUserLocation(location);
       
-      const nearbyMosques = await locationService.getNearbyMosques(location || undefined);
+      const nearbyMosques = await locationService.getHistoricMosques(location || undefined);
       setMosques(nearbyMosques);
     } catch (error) {
-      Alert.alert('Hata', 'Yakındaki camiler yüklenirken bir hata oluştu.');
+      Alert.alert(t('error'), t('places_load_error'));
     } finally {
       setLoading(false);
     }
@@ -57,7 +57,7 @@ export const NearbyMosquesScreen = () => {
     if (phone) {
       Linking.openURL(`tel:${phone}`);
     } else {
-      Alert.alert('Bilgi', 'Bu cami için telefon numarası bulunmuyor.');
+      Alert.alert(t('info'), t('no_phone_number'));
     }
   };
 
@@ -101,7 +101,7 @@ export const NearbyMosquesScreen = () => {
         >
           <Ionicons name="navigate" size={20} color={theme.primaryColor} />
           <Text style={[styles.actionButtonText, { color: theme.primaryColor }]}>
-            Yol Tarifi
+            {t('directions')}
           </Text>
         </TouchableOpacity>
 
@@ -112,7 +112,7 @@ export const NearbyMosquesScreen = () => {
           >
             <Ionicons name="call" size={20} color={theme.primaryColor} />
             <Text style={[styles.actionButtonText, { color: theme.primaryColor }]}>
-              Ara
+              {t('call')}
             </Text>
           </TouchableOpacity>
         )}
@@ -128,7 +128,7 @@ export const NearbyMosquesScreen = () => {
             <Ionicons name="arrow-back" size={24} color={theme.primaryColor} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: theme.textColor }]}>
-            Yakındaki Camiler
+            {t('historic_mosques')}
           </Text>
           <TouchableOpacity onPress={() => setShowMap(!showMap)}>
             <Ionicons 
@@ -143,7 +143,7 @@ export const NearbyMosquesScreen = () => {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.primaryColor} />
             <Text style={[styles.loadingText, { color: theme.textColor }]}>
-              Yakındaki camiler aranıyor...
+              {t('loading')}
             </Text>
           </View>
         ) : (
@@ -182,10 +182,7 @@ export const NearbyMosquesScreen = () => {
               >
                 <View style={styles.infoCard}>
                   <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
-                    {userLocation 
-                      ? `${mosques.length} cami bulundu`
-                      : 'Konum izni verilmediği için örnek camiler gösteriliyor'
-                    }
+                    {userLocation ? t('places_with_distance') : t('places_enable_location')}
                   </Text>
                 </View>
 
@@ -197,7 +194,7 @@ export const NearbyMosquesScreen = () => {
                 >
                   <Ionicons name="refresh" size={20} color="white" />
                   <Text style={styles.refreshButtonText}>
-                    Yenile
+                    {t('refresh')}
                   </Text>
                 </TouchableOpacity>
               </ScrollView>
