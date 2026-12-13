@@ -58,7 +58,17 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-location",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuza erişmek istiyoruz.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
       "expo-notifications",
       [
         "expo-av",
