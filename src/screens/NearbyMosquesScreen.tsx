@@ -76,9 +76,9 @@ export const NearbyMosquesScreen = () => {
           <Text style={[styles.mosqueName, { color: theme.textColor }]}>
             {mosque.name}
           </Text>
-          {mosque.distance && (
+          {mosque.distance !== undefined && (
             <Text style={[styles.mosqueDistance, { color: theme.textColor + '80' }]}>
-              {mosque.distance.toFixed(1)} km uzaklıkta
+              {t('km_away', { km: mosque.distance.toFixed(1) })}
             </Text>
           )}
         </View>
@@ -182,6 +182,8 @@ export const NearbyMosquesScreen = () => {
               >
                 <View style={styles.infoCard}>
                   <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
+                    {t('places_count', { count: mosques.length })}
+                    {'  ·  '}
                     {userLocation ? t('places_with_distance') : t('places_enable_location')}
                   </Text>
                 </View>
@@ -197,6 +199,10 @@ export const NearbyMosquesScreen = () => {
                     {t('refresh')}
                   </Text>
                 </TouchableOpacity>
+
+                <Text style={[styles.attribution, { color: theme.textColor + '60' }]}>
+                  {t('osm_attribution')}
+                </Text>
               </ScrollView>
             )}
           </>
@@ -321,6 +327,12 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+  },
+  attribution: {
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 16,
+    marginBottom: 8,
   },
   mapContainer: {
     flex: 1,

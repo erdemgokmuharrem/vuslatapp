@@ -235,8 +235,8 @@ export const guideData: { [key: string]: GuideContent } = {
 
   historic_tombs: {
     id: 'historic_tombs',
-    title: 'İstanbul\'un Tarihi Türbeleri',
-    content: 'Seçilmiş tarihi türbeler, haritada ve bulunduğunuz yere olan uzaklığıyla',
+    title: 'Tarihi Türbe ve Tekkeler',
+    content: 'Türkiye\'den seçilmiş türbe ve tekkeler, haritada ve bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
         title: 'Türbe Ziyareti',

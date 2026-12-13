@@ -68,9 +68,9 @@ export const NearbyTombsScreen = () => {
           <Text style={[styles.tombName, { color: theme.textColor }]}>
             {tomb.name}
           </Text>
-          {tomb.distance && (
+          {tomb.distance !== undefined && (
             <Text style={[styles.tombDistance, { color: theme.textColor + '80' }]}>
-              {tomb.distance.toFixed(1)} km uzaklıkta
+              {t('km_away', { km: tomb.distance.toFixed(1) })}
             </Text>
           )}
         </View>
@@ -172,6 +172,8 @@ export const NearbyTombsScreen = () => {
               >
                 <View style={styles.infoCard}>
                   <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
+                    {t('places_count', { count: tombs.length })}
+                    {'  ·  '}
                     {userLocation ? t('places_with_distance') : t('places_enable_location')}
                   </Text>
                 </View>
@@ -196,6 +198,10 @@ export const NearbyTombsScreen = () => {
                     {t('refresh')}
                   </Text>
                 </TouchableOpacity>
+
+                <Text style={[styles.attribution, { color: theme.textColor + '60' }]}>
+                  {t('osm_attribution')}
+                </Text>
               </ScrollView>
             )}
           </>
@@ -339,6 +345,12 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+  },
+  attribution: {
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 16,
+    marginBottom: 8,
   },
   mapContainer: {
     flex: 1,

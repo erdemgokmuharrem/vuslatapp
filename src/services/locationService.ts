@@ -1,4 +1,6 @@
 import * as Location from 'expo-location';
+import i18n from '../i18n/i18n';
+import { HISTORIC_MOSQUES, HISTORIC_TOMBS, HistoricPlace, PlaceKind } from '../data/historicPlaces';
 import logger from '../utils/logger';
 
 export interface LocationCoords {
@@ -9,13 +11,12 @@ export interface LocationCoords {
 export interface PlaceOfWorship {
   id: string;
   name: string;
-  type: 'mosque' | 'tomb';
+  type: PlaceKind;
   coordinates: LocationCoords;
   address: string;
   distance?: number;
   description?: string;
   phone?: string;
-  website?: string;
 }
 
 class LocationService {
@@ -74,69 +75,29 @@ class LocationService {
     return degrees * (Math.PI / 180);
   }
 
-  // Elle derlenmiş, sabit bir liste: İstanbul'un seçilmiş tarihi camileri.
+  // Elle derlenmiş, sabit listeler: src/data/historicPlaces.ts
   // Gerçek bir "yakındaki mekânlar" araması DEĞİL — kullanıcının konumu yalnızca
   // her kaydın uzaklığını hesaplayıp listeyi sıralamak için kullanılır.
   // Ekran adları da bunu söylüyor (i18n: historic_mosques / historic_tombs).
-  private historicMosqueList(): PlaceOfWorship[] {
-    return [
-      {
-        id: 'mosque_1',
-        name: 'Sultanahmet Camii',
-        type: 'mosque',
-        coordinates: { latitude: 41.0055, longitude: 28.9769 },
-        address: 'Sultanahmet, Atmeydanı Cd. No:7, 34122 Fatih/İstanbul',
-        description: 'Sedefkâr Mehmed Ağa\'nın eseri, 1609-1617',
-        phone: '+90 212 458 44 68'
-      },
-      {
-        id: 'mosque_2',
-        name: 'Süleymaniye Camii',
-        type: 'mosque',
-        coordinates: { latitude: 41.0166, longitude: 28.9644 },
-        address: 'Süleymaniye, Prof. Sıddık Sami Onar Cd. No:1, 34116 Fatih/İstanbul',
-        description: 'Mimar Sinan\'ın eseri, Osmanlı\'nın en büyük camilerinden biri',
-        phone: '+90 212 514 56 60'
-      },
-      {
-        id: 'mosque_3',
-        name: 'Fatih Camii',
-        type: 'mosque',
-        coordinates: { latitude: 41.0196, longitude: 28.9497 },
-        address: 'Fatih, Fevzi Paşa Cd., 34093 Fatih/İstanbul',
-        description: 'Fatih Sultan Mehmet tarafından yaptırılan cami'
-      }
-    ];
+  private toPlace(place: HistoricPlace): PlaceOfWorship {
+    const tr = i18n.language?.startsWith('tr') ?? false;
+    return {
+      id: place.id,
+      name: place.name,
+      type: place.kind,
+      coordinates: place.coordinates,
+      address: place.address,
+      description: tr ? place.description.tr : place.description.en,
+      phone: place.phone,
+    };
   }
 
-  // Aynı şekilde sabit liste; bkz. historicMosqueList().
+  private historicMosqueList(): PlaceOfWorship[] {
+    return HISTORIC_MOSQUES.map((place) => this.toPlace(place));
+  }
+
   private historicTombList(): PlaceOfWorship[] {
-    return [
-      {
-        id: 'tomb_1',
-        name: 'Eyüp Sultan Türbesi',
-        type: 'tomb',
-        coordinates: { latitude: 41.0474, longitude: 28.9358 },
-        address: 'Eyüpsultan, Camii Kebir Cd., 34050 Eyüpsultan/İstanbul',
-        description: 'Hz. Peygamber\'in sahabesi Ebu Eyyub el-Ensari\'nin türbesi'
-      },
-      {
-        id: 'tomb_2',
-        name: 'Aziz Mahmud Hüdayi Türbesi',
-        type: 'tomb',
-        coordinates: { latitude: 41.0370, longitude: 29.0611 },
-        address: 'Üsküdar, Simkeşhane Cd., 34664 Üsküdar/İstanbul',
-        description: 'Büyük mutasavvıf Aziz Mahmud Hüdayi\'nin türbesi'
-      },
-      {
-        id: 'tomb_3',
-        name: 'Telli Baba Türbesi',
-        type: 'tomb',
-        coordinates: { latitude: 41.0138, longitude: 28.9497 },
-        address: 'Fatih, Draman Cd., 34134 Fatih/İstanbul',
-        description: 'Osmanlı dönemi velilerinden Telli Baba\'nın türbesi'
-      }
-    ];
+    return HISTORIC_TOMBS.map((place) => this.toPlace(place));
   }
 
   async getHistoricMosques(userLocation?: LocationCoords): Promise<PlaceOfWorship[]> {
