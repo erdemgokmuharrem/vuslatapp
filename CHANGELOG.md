@@ -2,7 +2,7 @@
 
 ## 2026-12-13
 
-### Store-readiness fixes before the first production build (`__HASH__`)
+### Store-readiness fixes before the first production build (`e1c90b7`)
 
 Everything here came out of reading the code against what the store listings
 claim. Nothing was taken on trust from the earlier handover notes.
