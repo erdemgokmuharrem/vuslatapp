@@ -10,10 +10,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import CustomHeader from '../components/common/CustomHeader';
 import { useNavigation } from '@react-navigation/native';
-import * as Location from 'expo-location';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import { RootStackParamList } from '../navigation/types';
 import { usePrayerTimesStore } from '../store/usePrayerTimesStore';
 import { useThemeStore } from '../store/useThemeStore';
+import { cityLabel, findCityById } from '../utils/cityNames';
 
 // Calculation methods. The ids are Aladhan's method ids and are sent to the API
 // unchanged, so each id must match Aladhan's numbering (api.aladhan.com/v1/methods).
@@ -34,9 +36,12 @@ const CALCULATION_METHODS = [
 ];
 
 export const PrayerSettingsScreen = () => {
-  const { t } = useTranslation();
-  const navigation = useNavigation();
-  const { calculationMethod, setCalculationMethod, location, fetchPrayerTimesForToday } = usePrayerTimesStore();
+  const { t, i18n } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {
+    calculationMethod, setCalculationMethod, location, locationMode, manualCityId,
+    useDeviceLocation,
+  } = usePrayerTimesStore();
   const { getThemeObject } = useThemeStore();
   const theme = getThemeObject();
   
@@ -46,39 +51,29 @@ export const PrayerSettingsScreen = () => {
     setCalculationMethod(methodId);
   };
   
-  const handleRefreshLocation = async () => {
+  // Eskiden buradaki uyarılar beş dilli uygulamada İngilizce sabitti ve mağazadaki
+  // konum zaten önbellekte olduğu için "yenile" gerçekte yeni konum almıyordu.
+  const handleUseDeviceLocation = async () => {
     setIsRefreshingLocation(true);
-    
     try {
-      // Request location permissions
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert(
-          'Permission Denied',
-          'Location permission is required to get accurate prayer times.',
-          [{ text: 'OK' }]
-        );
-        return;
+      await useDeviceLocation();
+      const updated = usePrayerTimesStore.getState().location;
+      if (updated) {
+        Alert.alert(t('success'), t('city_device_location_updated'), [{ text: t('ok') }]);
+      } else {
+        Alert.alert(t('error'), t('error_location_denied'), [{ text: t('ok') }]);
       }
-      
-      // Fetch prayer times which will also update location
-      await fetchPrayerTimesForToday();
-      
-      Alert.alert(
-        'Success',
-        'Location updated successfully',
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      Alert.alert(
-        'Error',
-        'Failed to update location',
-        [{ text: 'OK' }]
-      );
     } finally {
       setIsRefreshingLocation(false);
     }
   };
+
+  const manualCity = findCityById(manualCityId);
+  const locationLabel = manualCity
+    ? cityLabel(manualCity, i18n.language)
+    : location?.city
+      ? `${location.city}${location.country ? `, ${location.country}` : ''}`
+      : t('city_not_selected');
   
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundColor }]}>
@@ -87,24 +82,28 @@ export const PrayerSettingsScreen = () => {
       <ScrollView style={styles.content}>
         <View style={[styles.sectionCard, { backgroundColor: theme.cardBackgroundColor }]}>
           <Text style={[styles.sectionTitle, { color: theme.textColor }]}>{t('prayer_location')}</Text>
-          
-          {location ? (
-            <Text style={[styles.locationText, { color: theme.textColor }]}>
-              {location.city || 'Unknown'}{location.country ? `, ${location.country}` : ''}
-            </Text>
-          ) : (
-            <Text style={[styles.locationText, { color: theme.textColor }]}>
-              Location not available
-            </Text>
-          )}
-          
-          <TouchableOpacity 
+
+          <Text style={[styles.locationMode, { color: theme.textColor + '99' }]}>
+            {locationMode === 'manual' ? t('location_mode_manual') : t('location_mode_auto')}
+          </Text>
+          <Text style={[styles.locationText, { color: theme.textColor }]}>
+            {locationLabel}
+          </Text>
+
+          <TouchableOpacity
             style={[styles.refreshButton, { backgroundColor: theme.primaryColor }]}
-            onPress={handleRefreshLocation}
+            onPress={() => navigation.navigate('CitySelect')}
+          >
+            <Text style={styles.refreshButtonText}>{t('select_city')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.outlineButton, { borderColor: theme.primaryColor }]}
+            onPress={handleUseDeviceLocation}
             disabled={isRefreshingLocation}
           >
-            <Text style={styles.refreshButtonText}>
-              {isRefreshingLocation ? t('loading') : t('refresh')}
+            <Text style={[styles.outlineButtonText, { color: theme.primaryColor }]}>
+              {isRefreshingLocation ? t('loading') : t('city_use_device_location')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -162,9 +161,25 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 16,
   },
+  locationMode: {
+    fontSize: 12,
+    marginBottom: 4,
+  },
   locationText: {
     fontSize: 16,
     marginBottom: 16,
+  },
+  outlineButton: {
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  outlineButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
   refreshButton: {
     paddingVertical: 10,

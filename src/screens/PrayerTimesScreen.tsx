@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from '../navigation/types';
 import { usePrayerTimesStore } from '../store/usePrayerTimesStore';
+import { cityLabel, findCityById } from '../utils/cityNames';
 import { useThemeStore } from '../store/useThemeStore';
 import { toHijri, getDaysToRamadan, formatHijriDate, getUpcomingReligiousDays, UpcomingDay } from '../utils/hijriCalendar';
 import { Modal, FlatList } from 'react-native';
@@ -23,8 +24,8 @@ export const PrayerTimesScreen = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<PrayerTimesScreenNavigationProp>();
   const {
-    prayerTimes, location, nextPrayer, timeUntilNextPrayer, autoSilentMode,
-    notificationsEnabled, toggleNotifications,
+    prayerTimes, location, locationMode, manualCityId, nextPrayer, timeUntilNextPrayer,
+    autoSilentMode, notificationsEnabled, toggleNotifications,
     isLoading, error, fetchPrayerTimesForToday, toggleAutoSilentMode, updateNextPrayer
   } = usePrayerTimesStore();
   const { getThemeObject } = useThemeStore();
@@ -70,6 +71,15 @@ export const PrayerTimesScreen = () => {
   };
 
   const formatTime = (time: string) => formatTimeString(time, i18n.language);
+
+  // Elle seçilen şehrin adı kullanıcının diline göre çözülür; cihaz konumunda
+  // ters coğrafi kodlamadan gelen ad kullanılır.
+  const manualCity = findCityById(manualCityId);
+  const locationLabel = manualCity
+    ? cityLabel(manualCity, i18n.language)
+    : location?.city
+      ? `${location.city}${location.country ? `, ${location.country}` : ''}`
+      : t('city_not_selected');
 
   const isNextPrayer = (prayerName: string) => nextPrayer?.name === prayerName;
 
@@ -129,9 +139,23 @@ export const PrayerTimesScreen = () => {
                 {t(error, { defaultValue: t('error_prayer_times_failed') })}
               </Text>
               {error === 'error_location_denied' ? (
-                <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primaryColor }]} onPress={() => Linking.openSettings()}>
-                  <Text style={styles.retryButtonText}>{t('open_settings')}</Text>
-                </TouchableOpacity>
+                <>
+                  {/* Şehri elle seçmek izinden bağımsız çalışır, bu yüzden asıl eylem bu. */}
+                  <TouchableOpacity
+                    style={[styles.retryButton, { backgroundColor: theme.primaryColor }]}
+                    onPress={() => navigation.navigate('CitySelect')}
+                  >
+                    <Text style={styles.retryButtonText}>{t('select_city')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.outlineButton, { borderColor: theme.primaryColor }]}
+                    onPress={() => Linking.openSettings()}
+                  >
+                    <Text style={[styles.outlineButtonText, { color: theme.primaryColor }]}>
+                      {t('open_settings')}
+                    </Text>
+                  </TouchableOpacity>
+                </>
               ) : (
                 <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primaryColor }]} onPress={fetchPrayerTimesForToday}>
                   <Text style={styles.retryButtonText}>{t('retry')}</Text>
@@ -140,14 +164,22 @@ export const PrayerTimesScreen = () => {
             </View>
           ) : (
             <>
-              {location && (
-                <View style={styles.locationContainer}>
-                  <Ionicons name="location-outline" size={16} color={theme.textColor + '80'} />
-                  <Text style={[styles.locationText, { color: theme.textColor + '80' }]}>
-                    {' '}{location.city || ''}{location.country ? `, ${location.country}` : ''}
-                  </Text>
-                </View>
-              )}
+              <TouchableOpacity
+                style={styles.locationContainer}
+                onPress={() => navigation.navigate('CitySelect')}
+                accessibilityRole="button"
+                accessibilityLabel={t('select_city')}
+              >
+                <Ionicons
+                  name={locationMode === 'manual' ? 'business-outline' : 'location-outline'}
+                  size={16}
+                  color={theme.textColor + '80'}
+                />
+                <Text style={[styles.locationText, { color: theme.textColor + '80' }]}>
+                  {' '}{locationLabel}{' '}
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={theme.textColor + '80'} />
+              </TouchableOpacity>
 
               {nextPrayer && (
                 <View style={[styles.nextPrayerCard, { backgroundColor: theme.primaryColor }]}>
@@ -293,6 +325,8 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 16, marginBottom: 16, textAlign: 'center' },
   retryButton: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
   retryButtonText: { color: 'white', fontSize: 16, fontWeight: '600' },
+  outlineButton: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, borderWidth: 1, marginTop: 10 },
+  outlineButtonText: { fontSize: 16, fontWeight: '600' },
   locationContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   locationText: { fontSize: 14 },
   nextPrayerCard: { borderRadius: 14, padding: 16, marginBottom: 14, alignItems: 'center' },

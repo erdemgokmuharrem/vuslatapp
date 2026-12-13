@@ -3,9 +3,12 @@ import { View, Text, StyleSheet, ActivityIndicator, Alert, Dimensions, Touchable
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { Magnetometer } from 'expo-sensors';
+import { RootStackParamList } from '../navigation/types';
+import { usePrayerTimesStore } from '../store/usePrayerTimesStore';
 import { useThemeStore } from '../store/useThemeStore';
 import IslamicBackground from '../components/common/IslamicBackground';
 
@@ -14,13 +17,16 @@ const COMPASS_SIZE = width * 0.7;
 
 export const QiblaScreen = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { getThemeObject } = useThemeStore();
   const theme = getThemeObject();
+  // Namaz vakitleriyle aynı konum: kullanıcı şehri elle seçtiyse kıble de
+  // o şehre göre hesaplanır ve konum izni hiç istenmez.
+  const { location: storedLocation, locationMode } = usePrayerTimesStore();
 
   const [qiblaDirection, setQiblaDirection] = useState<number>(0);
   const [magnetometerData, setMagnetometerData] = useState<number>(0);
-  const [location, setLocation] = useState<Location.LocationObject | null>(null);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,15 +35,23 @@ export const QiblaScreen = () => {
   const KAABA_LNG = 39.8262;
 
   useEffect(() => {
-    requestLocationPermission();
+    resolveLocation();
     startMagnetometer();
 
     return () => {
       Magnetometer.removeAllListeners();
     };
-  }, []);
+  }, [locationMode, storedLocation?.latitude, storedLocation?.longitude]);
 
-  const requestLocationPermission = async () => {
+  const resolveLocation = async () => {
+    if (locationMode === 'manual' && storedLocation) {
+      setError(null);
+      setCoords({ latitude: storedLocation.latitude, longitude: storedLocation.longitude });
+      calculateQiblaDirection(storedLocation.latitude, storedLocation.longitude);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
@@ -47,7 +61,10 @@ export const QiblaScreen = () => {
       }
 
       const currentLocation = await Location.getCurrentPositionAsync({});
-      setLocation(currentLocation);
+      setCoords({
+        latitude: currentLocation.coords.latitude,
+        longitude: currentLocation.coords.longitude,
+      });
       calculateQiblaDirection(currentLocation.coords.latitude, currentLocation.coords.longitude);
       setIsLoading(false);
     } catch (err) {
@@ -105,11 +122,20 @@ export const QiblaScreen = () => {
       <IslamicBackground>
         <SafeAreaView style={[styles.centerContainer, { backgroundColor: 'transparent' }]}>
           <Text style={[styles.errorText, { color: theme.textColor }]}>{error}</Text>
+          {/* Şehri elle seçmek izinden bağımsız çalışır; asıl çıkış yolu bu. */}
           <TouchableOpacity
             style={[styles.settingsButton, { backgroundColor: theme.primaryColor }]}
+            onPress={() => navigation.navigate('CitySelect')}
+          >
+            <Text style={styles.settingsButtonText}>{t('select_city')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.outlineButton, { borderColor: theme.primaryColor }]}
             onPress={() => Linking.openSettings()}
           >
-            <Text style={styles.settingsButtonText}>{t('open_settings')}</Text>
+            <Text style={[styles.outlineButtonText, { color: theme.primaryColor }]}>
+              {t('open_settings')}
+            </Text>
           </TouchableOpacity>
         </SafeAreaView>
       </IslamicBackground>
@@ -128,9 +154,9 @@ export const QiblaScreen = () => {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={[styles.title, { color: theme.textColor }]}>{t('qibla_direction')}</Text>
-            {location && (
+            {coords && (
               <Text style={[styles.locationText, { color: theme.textColor + '99' }]}>
-                {t('qibla_your_location')}: {location.coords.latitude.toFixed(2)}°, {location.coords.longitude.toFixed(2)}°
+                {t('qibla_your_location')}: {coords.latitude.toFixed(2)}°, {coords.longitude.toFixed(2)}°
               </Text>
             )}
           </View>
@@ -291,6 +317,17 @@ const styles = StyleSheet.create({
   },
   settingsButtonText: {
     color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  outlineButton: {
+    marginTop: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 1,
+  },
+  outlineButtonText: {
     fontSize: 16,
     fontWeight: '600',
   },

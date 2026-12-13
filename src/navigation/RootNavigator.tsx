@@ -6,6 +6,7 @@ import { RootStackParamList } from './types';
 import { TabNavigator } from './TabNavigator';
 import TasbihStatsScreen from '../screens/TasbihStatsScreen';
 import PrayerSettingsScreen from '../screens/PrayerSettingsScreen';
+import CitySelectScreen from '../screens/CitySelectScreen';
 import QuranReaderScreen from '../screens/QuranReaderScreen';
 import { DuaDetailScreen } from '../screens/DuaDetailScreen';
 import DuaCategoryScreen from '../screens/DuaCategoryScreen';
@@ -61,6 +62,10 @@ export const RootNavigator = () => {
       <Stack.Screen
         name="PrayerSettings"
         component={PrayerSettingsScreen}
+      />
+      <Stack.Screen
+        name="CitySelect"
+        component={CitySelectScreen}
       />
       <Stack.Screen
         name="QuranReader"

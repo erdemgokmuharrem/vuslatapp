@@ -7,15 +7,22 @@ import {
   LocationData, 
   fetchPrayerTimes, 
   getCurrentLocation, 
+  clearCachedLocation,
   getNextPrayer,
   getTimeUntilNextPrayer
 } from '../api/prayerTimesApi';
 import * as Notifications from 'expo-notifications';
 import logger from '../utils/logger';
 
+export type LocationMode = 'auto' | 'manual';
+
 interface PrayerTimesState {
   prayerTimes: PrayerTimes | null;
   location: LocationData | null;
+  /** 'manual' iken cihaz konumu hiç istenmez; koordinat seçilen şehirden gelir. */
+  locationMode: LocationMode;
+  /** Elle seçilen şehrin kimliği (src/data/cities.ts). Ad, dile göre çözülür. */
+  manualCityId: string | null;
   calculationMethod: number;
   autoSilentMode: boolean;
   nextPrayer: { name: string; time: string } | null;
@@ -28,6 +35,8 @@ interface PrayerTimesState {
   // Actions
   fetchPrayerTimesForToday: () => Promise<void>;
   fetchPrayerTimesForDate: (date: Date) => Promise<void>;
+  setManualLocation: (cityId: string, location: LocationData) => Promise<void>;
+  useDeviceLocation: () => Promise<void>;
   setCalculationMethod: (method: number) => void;
   toggleAutoSilentMode: () => void;
   toggleNotifications: () => void;
@@ -40,6 +49,8 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
     (set, get) => ({
       prayerTimes: null,
       location: null,
+      locationMode: 'auto',
+      manualCityId: null,
       calculationMethod: 13, // Diyanet İşleri Başkanlığı (Aladhan method id)
       autoSilentMode: false,
       nextPrayer: null,
@@ -52,11 +63,11 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
       fetchPrayerTimesForToday: async () => {
         set({ isLoading: true, error: null });
         try {
-          // Get current location if not available
+          // Elle şehir seçildiyse koordinat zaten elde: konum izni hiç istenmez.
           let location = get().location;
-          if (!location) {
+          if (!location && get().locationMode !== 'manual') {
             location = await getCurrentLocation();
-            set({ location });
+            if (location) set({ location });
           }
 
           // Konum yoksa API'yi hiç çağırma: aksi halde ekranda ham İngilizce
@@ -91,11 +102,11 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
       fetchPrayerTimesForDate: async (date: Date) => {
         set({ isLoading: true, error: null });
         try {
-          // Get current location if not available
+          // Elle şehir seçildiyse koordinat zaten elde: konum izni hiç istenmez.
           let location = get().location;
-          if (!location) {
+          if (!location && get().locationMode !== 'manual') {
             location = await getCurrentLocation();
-            set({ location });
+            if (location) set({ location });
           }
 
           if (!location) {
@@ -124,6 +135,36 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
         }
       },
       
+      // Kullanıcının elle seçtiği şehre geçer. Konum izni gerekmez; bu yüzden
+      // izin reddedilse de namaz vakitleri çalışır.
+      setManualLocation: async (cityId: string, location: LocationData) => {
+        set({
+          locationMode: 'manual',
+          manualCityId: cityId,
+          location,
+          prayerTimes: null,
+          nextPrayer: null,
+          timeUntilNextPrayer: '',
+          error: null,
+        });
+        await get().fetchPrayerTimesForToday();
+      },
+
+      // Cihaz konumuna döner. Eski koordinat geri gelmesin diye önbellek silinir.
+      useDeviceLocation: async () => {
+        await clearCachedLocation();
+        set({
+          locationMode: 'auto',
+          manualCityId: null,
+          location: null,
+          prayerTimes: null,
+          nextPrayer: null,
+          timeUntilNextPrayer: '',
+          error: null,
+        });
+        await get().fetchPrayerTimesForToday();
+      },
+
       setCalculationMethod: (method: number) => {
         set({ calculationMethod: method });
         // Refetch prayer times with new method

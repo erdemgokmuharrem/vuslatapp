@@ -21,6 +21,7 @@ export type RootStackParamList = {
   TasbihStats: undefined;
   TasbihSettings: undefined;
   PrayerSettings: undefined;
+  CitySelect: undefined;
   Reminders: undefined;
   AddReminder: undefined;
   AyahHadithFeed: { filter?: string };

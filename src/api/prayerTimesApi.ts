@@ -119,6 +119,20 @@ export const getCurrentLocation = async (): Promise<LocationData | null> => {
 };
 
 /**
+ * Forget the cached device location.
+ *
+ * getCurrentLocation() önbelleği süresiz tuttuğu için, kullanıcı elle şehir
+ * seçtikten sonra cihaz konumuna dönerse eski koordinat geri gelirdi.
+ */
+export const clearCachedLocation = async (): Promise<void> => {
+  try {
+    await AsyncStorage.removeItem(LOCATION_CACHE_KEY);
+  } catch (error) {
+    console.error('Error clearing cached location:', error);
+  }
+};
+
+/**
  * Fetch prayer times from the API
  */
 export const fetchPrayerTimes = async (
