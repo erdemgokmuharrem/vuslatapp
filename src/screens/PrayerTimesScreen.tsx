@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from '../navigation/types';
 import { usePrayerTimesStore } from '../store/usePrayerTimesStore';
+import { PRAYER_KEYS } from '../api/prayerTimesApi';
 import { cityLabel, findCityById } from '../utils/cityNames';
 import { useThemeStore } from '../store/useThemeStore';
 import { toHijri, getDaysToRamadan, formatHijriDate, getUpcomingReligiousDays, UpcomingDay } from '../utils/hijriCalendar';
@@ -24,7 +25,7 @@ export const PrayerTimesScreen = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<PrayerTimesScreenNavigationProp>();
   const {
-    prayerTimes, location, locationMode, manualCityId, nextPrayer, timeUntilNextPrayer,
+    prayerTimes, location, locationMode, manualCityId, nextPrayer, minutesUntilNextPrayer,
     autoSilentMode, notificationsEnabled, toggleNotifications,
     isLoading, error, fetchPrayerTimesForToday, toggleAutoSilentMode, updateNextPrayer
   } = usePrayerTimesStore();
@@ -82,6 +83,19 @@ export const PrayerTimesScreen = () => {
       : t('city_not_selected');
 
   const isNextPrayer = (prayerName: string) => nextPrayer?.name === prayerName;
+
+  // Bir saatin altında "0 sa 56 dk" demek yerine yalnızca dakika gösteriliyor.
+  const hoursLeft = Math.floor(minutesUntilNextPrayer / 60);
+  const countdown =
+    hoursLeft > 0
+      ? t('time_remaining_hm', { h: hoursLeft, m: minutesUntilNextPrayer % 60 })
+      : t('time_remaining_m', { m: minutesUntilNextPrayer });
+
+  // Vakitler şehrin yerel saatiyle gösteriliyor. Telefon başka bir saat
+  // dilimindeyse bunu söylemezsek kullanıcı saatleri kendi saatiyle okur.
+  const cityOffset = prayerTimes?.utcOffsetMinutes;
+  const showsAnotherClock =
+    cityOffset !== undefined && cityOffset !== -new Date().getTimezoneOffset();
 
   return (
     <IslamicBackground>
@@ -181,6 +195,12 @@ export const PrayerTimesScreen = () => {
                 <Ionicons name="chevron-forward" size={14} color={theme.textColor + '80'} />
               </TouchableOpacity>
 
+              {showsAnotherClock && (
+                <Text style={[styles.clockNote, { color: theme.textColor + '99' }]}>
+                  {t('times_in_city_local_time', { city: locationLabel })}
+                </Text>
+              )}
+
               {nextPrayer && (
                 <View style={[styles.nextPrayerCard, { backgroundColor: theme.primaryColor }]}>
                   <Text style={styles.nextPrayerLabel}>{t('prayer_next')}</Text>
@@ -188,17 +208,17 @@ export const PrayerTimesScreen = () => {
                   <Text style={styles.nextPrayerTime}>{formatTime(nextPrayer.time)}</Text>
                   <View style={styles.countdownContainer}>
                     <Text style={styles.countdownLabel}>{t('prayer_time_until')}</Text>
-                    <Text style={styles.countdownTime}>{timeUntilNextPrayer}</Text>
+                    <Text style={styles.countdownTime}>{countdown}</Text>
                   </View>
                 </View>
               )}
 
               {prayerTimes && (
                 <View style={styles.prayerTimesContainer}>
-                  {['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(name => (
+                  {PRAYER_KEYS.map(name => (
                     <PrayerTimeRow
                       key={name} name={name}
-                      time={prayerTimes[name as keyof typeof prayerTimes]}
+                      time={prayerTimes[name]}
                       isNext={isNextPrayer(name)} theme={theme} t={t}
                     />
                   ))}
@@ -329,6 +349,7 @@ const styles = StyleSheet.create({
   outlineButtonText: { fontSize: 16, fontWeight: '600' },
   locationContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   locationText: { fontSize: 14 },
+  clockNote: { fontSize: 12, textAlign: 'center', marginBottom: 8, paddingHorizontal: 24 },
   nextPrayerCard: { borderRadius: 14, padding: 16, marginBottom: 14, alignItems: 'center' },
   nextPrayerLabel: { color: 'white', fontSize: 13, fontWeight: '600', marginBottom: 4 },
   nextPrayerName: { color: 'white', fontSize: 26, fontWeight: 'bold', marginBottom: 4 },

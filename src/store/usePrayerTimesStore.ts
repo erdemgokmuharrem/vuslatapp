@@ -9,9 +9,12 @@ import {
   getCurrentLocation, 
   clearCachedLocation,
   getNextPrayer,
-  getTimeUntilNextPrayer
+  getMinutesUntilNextPrayer,
+  NextPrayer,
+  PRAYER_KEYS
 } from '../api/prayerTimesApi';
 import * as Notifications from 'expo-notifications';
+import i18n from '../i18n/i18n';
 import logger from '../utils/logger';
 
 export type LocationMode = 'auto' | 'manual';
@@ -25,8 +28,9 @@ interface PrayerTimesState {
   manualCityId: string | null;
   calculationMethod: number;
   autoSilentMode: boolean;
-  nextPrayer: { name: string; time: string } | null;
-  timeUntilNextPrayer: string;
+  nextPrayer: NextPrayer | null;
+  /** Sıradaki vakte kalan dakika; metne ekranda, kullanıcının diline göre çevrilir. */
+  minutesUntilNextPrayer: number;
   isLoading: boolean;
   error: string | null;
   notificationsEnabled: boolean;
@@ -54,7 +58,7 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
       calculationMethod: 13, // Diyanet İşleri Başkanlığı (Aladhan method id)
       autoSilentMode: false,
       nextPrayer: null,
-      timeUntilNextPrayer: '',
+      minutesUntilNextPrayer: 0,
       isLoading: false,
       error: null,
       notificationsEnabled: true,
@@ -144,7 +148,7 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
           location,
           prayerTimes: null,
           nextPrayer: null,
-          timeUntilNextPrayer: '',
+          minutesUntilNextPrayer: 0,
           error: null,
         });
         await get().fetchPrayerTimesForToday();
@@ -159,7 +163,7 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
           location: null,
           prayerTimes: null,
           nextPrayer: null,
-          timeUntilNextPrayer: '',
+          minutesUntilNextPrayer: 0,
           error: null,
         });
         await get().fetchPrayerTimesForToday();
@@ -185,8 +189,7 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
         const { prayerTimes } = get();
         if (prayerTimes) {
           const nextPrayer = getNextPrayer(prayerTimes);
-          const timeUntilNextPrayer = nextPrayer ? getTimeUntilNextPrayer(nextPrayer) : '';
-          set({ nextPrayer, timeUntilNextPrayer });
+          set({ nextPrayer, minutesUntilNextPrayer: getMinutesUntilNextPrayer(nextPrayer) });
         }
       },
       
@@ -210,45 +213,42 @@ export const usePrayerTimesStore = create<PrayerTimesState>()(
           if (newStatus !== 'granted') return;
         }
 
-        const prayers = [
-          { key: 'fajr', name: 'İmsak' },
-          { key: 'sunrise', name: 'Güneş' },
-          { key: 'dhuhr', name: 'Öğle' },
-          { key: 'asr', name: 'İkindi' },
-          { key: 'maghrib', name: 'Akşam' },
-          { key: 'isha', name: 'Yatsı' }
-        ];
-
         const newIds: string[] = [];
-        const now = new Date();
+        const now = Date.now();
 
-        for (const p of prayers) {
-          const timeStr = prayerTimes[p.key as keyof PrayerTimes] as string;
-          if (!timeStr) continue;
-          
-          const [hours, minutes] = timeStr.split(':').map(Number);
-          const prayerDate = new Date();
-          prayerDate.setHours(hours, minutes, 0, 0);
-          
+        for (const key of PRAYER_KEYS) {
+          // Vaktin mutlak anı: cihaz başka bir saat diliminde olsa bile bildirim
+          // doğru anda düşer. Eski önbellek kaydında yoksa duvar saatine düşülür.
+          let prayerAt = prayerTimes.at?.[key];
+          if (prayerAt === undefined) {
+            const timeStr = prayerTimes[key];
+            if (!timeStr) continue;
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            if (Number.isNaN(hours) || Number.isNaN(minutes)) continue;
+            const fallback = new Date();
+            fallback.setHours(hours, minutes, 0, 0);
+            prayerAt = fallback.getTime();
+          }
+
           // 10 mins before
-          const notifyTime = new Date(prayerDate.getTime() - 10 * 60000);
-          
-          if (notifyTime > now) {
+          const notifyAt = prayerAt - 10 * 60000;
+
+          if (notifyAt > now) {
             try {
               const id = await Notifications.scheduleNotificationAsync({
                 content: {
-                  title: 'Namaz Vakti Yaklaşıyor',
-                  body: `${p.name} vaktine 10 dakika kaldı.`,
+                  title: i18n.t('prayer_notification_title'),
+                  body: i18n.t('prayer_notification_body', { prayer: i18n.t(`prayer_${key}`) }),
                   sound: true,
                 },
                 trigger: {
                   type: Notifications.SchedulableTriggerInputTypes.DATE,
-                  date: notifyTime,
+                  date: new Date(notifyAt),
                 },
               });
               newIds.push(id);
             } catch (err) {
-              logger.error(`Error scheduling notification for ${p.key}:`, err);
+              logger.error(`Error scheduling notification for ${key}:`, err);
             }
           }
         }

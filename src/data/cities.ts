@@ -186,8 +186,6 @@ export const TURKEY_PROVINCES: City[] = [
 
 /** Türkiye dışındaki şehirler. */
 export const WORLD_CITIES: City[] = [
-  { id: 'jerusalem', countryCode: '', latitude: 31.77885, longitude: 35.22579,
-    names: { tr: 'Kudüs', en: 'Jerusalem', de: 'Jerusalem', fr: 'Jérusalem', ru: 'Иерусалим' } },
   { id: 'abudhabi', countryCode: 'AE', latitude: 24.45384, longitude: 54.3774,
     names: { tr: 'Abu Dabi', en: 'Abu Dhabi', de: 'Abu Dhabi', fr: 'Abou Dabi', ru: 'Абу-Даби' } },
   { id: 'dubai', countryCode: 'AE', latitude: 25.26472, longitude: 55.29241,
@@ -438,6 +436,8 @@ export const WORLD_CITIES: City[] = [
     names: { tr: 'Karaçi', en: 'Karachi Division', de: 'Karatschi', fr: 'Karachi', ru: 'Карачи' } },
   { id: 'lahore', countryCode: 'PK', latitude: 31.56568, longitude: 74.31418,
     names: { tr: 'Lahor', en: 'Lahore', de: 'Lahore', fr: 'Lahore', ru: 'Лахор' } },
+  { id: 'jerusalem', countryCode: 'PS', latitude: 31.77885, longitude: 35.22579,
+    names: { tr: 'Kudüs', en: 'Jerusalem', de: 'Jerusalem', fr: 'Jérusalem', ru: 'Иерусалим' } },
   { id: 'doha', countryCode: 'QA', latitude: 25.28563, longitude: 51.52642,
     names: { tr: 'Doha', en: 'Doha', de: 'Doha', fr: 'Doha', ru: 'Доха' } },
   { id: 'bucharest', countryCode: 'RO', latitude: 44.43614, longitude: 26.10268,
@@ -578,6 +578,7 @@ export const COUNTRY_NAMES: Record<string, Record<CityLocale, string>> = {
   NO: { tr: 'Norveç', en: 'Norway', de: 'Norwegen', fr: 'Norvège', ru: 'Норвегия' },
   OM: { tr: 'Umman', en: 'Oman', de: 'Oman', fr: 'Oman', ru: 'Оман' },
   PK: { tr: 'Pakistan', en: 'Pakistan', de: 'Pakistan', fr: 'Pakistan', ru: 'Пакистан' },
+  PS: { tr: 'Filistin', en: 'Palestine', de: 'Palästina', fr: 'Palestine', ru: 'Палестина' },
   QA: { tr: 'Katar', en: 'Qatar', de: 'Katar', fr: 'Qatar', ru: 'Катар' },
   RO: { tr: 'Romanya', en: 'Romania', de: 'Rumänien', fr: 'Roumanie', ru: 'Румыния' },
   RS: { tr: 'Sırbistan', en: 'Serbia', de: 'Serbien', fr: 'Serbie', ru: 'Сербия' },
