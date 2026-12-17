@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-12-17
+
+### Prayer times no longer depend on the phone's timezone
+
+The times on screen were always right, but everything derived from them —
+which prayer is next, the countdown, and when notifications fire — was
+computed against the device clock while Aladhan returns the times in the
+**chosen city's** local time. Pick a city in another timezone and the
+countdown drifted by the offset and notifications fired at the wrong
+moment. With manual city selection added, that became reachable.
+
+Aladhan is now called with `iso8601=true`, so every prayer arrives as
+`2026-12-17T06:28:00+01:00` — the city's wall clock *and* its UTC offset
+in one field. The displayed string is read from the text (converting to a
+`Date` would shift it into the device's zone), and `Date.parse` gives the
+absolute instant that all time arithmetic now uses. No `Intl` timezone
+support is required, so iOS and Android behave identically.
+
+- `PrayerTimes` gains `at` (epoch ms per prayer), `utcOffsetMinutes` and
+  `timezone`. All optional: records from the old cache still work and fall
+  back to the previous device-clock behaviour.
+- The prayer-times cache key is versioned to `_v2`, so upgrading does not
+  read a day of old records that lack the instants.
+- When the chosen city's clock differs from the phone's, the screen now
+  says "Times are shown in <city> local time."
+
+Two things fixed while in here:
+
+- The countdown was hardcoded `${h}h ${m}m` — English in a five-language
+  app, visibly "8h 0m" in Turkish. `getTimeUntilNextPrayer` is replaced by
+  `getMinutesUntilNextPrayer`, with formatting done in the screen via
+  `time_remaining_hm`.
+- Prayer notifications had hardcoded Turkish title and body ("Namaz Vakti
+  Yaklaşıyor", "Öğle vaktine 10 dakika kaldı") regardless of the selected
+  language. They now go through i18n.
+
+Verified against the live API for Köln, İstanbul, Tehran (+03:30),
+Kathmandu (+05:45), New York (−05:00) and Tokyo: the displayed times are
+byte-identical to the old non-ISO response, each absolute instant matches
+wall clock minus offset, and the next-prayer result is unchanged across
+four device timezones.
+
+### Kudüs is listed as being in Palestine
+
+The city carried no country label; at the owner's decision it is now
+`PS`, shown as "Kudüs, Filistin". CLDR's own name for `PS` is "Filistin
+Bölgeleri" / "Palestinian Territories", overridden in
+`store-tools/cities/gen_ts.py` to the short form.
+
+Four keys added to all five locales (338 → 342).
+
 ## 2026-12-13
 
 ### Pick your city by hand, with no location permission
