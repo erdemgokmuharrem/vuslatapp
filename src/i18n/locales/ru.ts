@@ -196,6 +196,11 @@ export default {
   beautiful_duas: 'Красивые дуа',
   beautiful_duas_subtitle: 'Избранные дуа',
   historic_mosques: 'Исторические мечети Стамбула',
+  hajj_umrah_guide: 'Руководство по хаджу и умре',
+  guide_content_missing: 'Это руководство ещё не подготовлено.',
+  hajj_umrah_guide_desc: 'Ихрам, таваф и саъй шаг за шагом',
+  friday_sermons: 'Пятничные проповеди',
+  friday_sermons_desc: 'Значение и этикет пятничной молитвы',
   historic_tombs: 'Исторические мавзолеи и текке',
   salawat_guide: 'Салаваты',
   salawat_guide_desc: 'Салаваты Пророку',
@@ -270,6 +275,7 @@ export default {
 
   // Quran translation language
   quran_translation_language: 'Язык перевода',
+  quran_translation_credit: 'Перевод: {{translator}}',
   quran_show_translation: 'Показать перевод',
   quran_show_transliteration: 'Показать транслитерацию',
 

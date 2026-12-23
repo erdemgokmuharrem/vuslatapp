@@ -18,7 +18,7 @@ import { useLanguageStore } from '../store/useLanguageStore';
 import { useAudioStore } from '../store/useAudioStore';
 import { useFontSizeStore, FONT_SCALES, FontScale } from '../store/useFontSizeStore';
 import { getAyahTransliteration } from '../data/transliterationData';
-import { getAudioUrlForAyah, getAudioUrlForSurah, fetchTransliterationForSurah } from '../api/quranApi';
+import { getAudioUrlForAyah, getAudioUrlForSurah, fetchTransliterationForSurah, TRANSLATION_SOURCES, translationSource } from '../api/quranApi';
 import { reciters } from '../data/quranData';
 import logger from '../utils/logger';
 
@@ -60,6 +60,9 @@ export const QuranReaderScreen = () => {
   };
 
   const [translationLang, setTranslationLang] = useState<TranslationLang>(getDefaultTranslLang());
+
+  // Secili mealin kaynagi; 'none' ise yok.
+  const activeSource = translationLang === 'none' ? undefined : translationSource(translationLang);
   const [showTranslLangModal, setShowTranslLangModal] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -230,11 +233,18 @@ export const QuranReaderScreen = () => {
                 >
                   <Ionicons name="language-outline" size={18} color={theme.primaryColor} />
                   <Text style={[styles.controlBtnText, { color: theme.primaryColor }]}>
-                    {translationLang === 'tr' ? '🇹🇷 TR' : translationLang === 'en' ? '🇬🇧 EN' : translationLang === 'de' ? '🇩🇪 DE' : translationLang === 'fr' ? '🇫🇷 FR' : translationLang === 'ru' ? '🇷🇺 RU' : '—'}
+                    {activeSource ? `${activeSource.flag} ${activeSource.short}` : '—'}
                   </Text>
                 </TouchableOpacity>
               )}
             </View>
+
+            {/* Mealler telifli: mutercim adi okuma ekraninda da gorunuyor. */}
+            {showTranslation && activeSource && (
+              <Text style={[styles.translationCredit, { color: theme.textColor + '99' }]}>
+                {t('quran_translation_credit', { translator: activeSource.translator })}
+              </Text>
+            )}
 
             <ScrollView ref={scrollViewRef} style={styles.content} showsVerticalScrollIndicator={false}>
               {currentSurah && currentSurah.id !== 9 && (
@@ -380,11 +390,11 @@ export const QuranReaderScreen = () => {
                 </TouchableOpacity>
               </View>
               {([
-                { code: 'tr' as TranslationLang, label: 'Türkçe — Diyanet Meali', flag: '🇹🇷' },
-                { code: 'en' as TranslationLang, label: 'English — Sahih International', flag: '🇬🇧' },
-                { code: 'de' as TranslationLang, label: 'Deutsch — Abu Rida', flag: '🇩🇪' },
-                { code: 'fr' as TranslationLang, label: 'Français — Hamidullah', flag: '🇫🇷' },
-                { code: 'ru' as TranslationLang, label: 'Русский — Kuliev', flag: '🇷🇺' },
+                ...(Object.keys(TRANSLATION_SOURCES) as Array<keyof typeof TRANSLATION_SOURCES>).map((code) => ({
+                  code: code as TranslationLang,
+                  label: `${TRANSLATION_SOURCES[code].language} — ${TRANSLATION_SOURCES[code].translator}`,
+                  flag: TRANSLATION_SOURCES[code].flag,
+                })),
                 { code: 'none' as TranslationLang, label: t('quran_show_translation') + ' ✕', flag: '🚫' },
               ]).map((opt) => (
                 <TouchableOpacity
@@ -424,6 +434,7 @@ const styles = StyleSheet.create({
   transliterationBox: { padding: 8, borderRadius: 8, marginBottom: 10 },
   transliterationText: { fontStyle: 'italic', fontWeight: '500' },
   translationText: { marginTop: 2 },
+  translationCredit: { fontSize: 11, paddingHorizontal: 16, paddingBottom: 6, fontStyle: 'italic' },
   playerBar: { flexDirection: 'row', alignItems: 'center', padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   playerButton: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginHorizontal: 4 },
   playerInfo: { flex: 1, marginLeft: 8 },

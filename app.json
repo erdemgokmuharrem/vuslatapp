@@ -90,7 +90,21 @@
           "userTrackingPermission": "Size daha uygun reklamlar gösterebilmek için izninizi istiyoruz."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ],
+      [
+        "./plugins/withPodDeploymentTarget",
+        {
+          "deploymentTarget": "15.1"
+        }
+      ]
     ],
     "notification": {
       "icon": "./assets/notification-icon.png",

@@ -25,6 +25,8 @@ interface GuideItem {
   descriptionKey: string;
   icon: keyof typeof Ionicons.glyphMap;
   screen: keyof RootStackParamList;
+  // GuideDetail gibi parametre bekleyen ekranlar icin.
+  guideId?: string;
   color: string;
 }
 
@@ -101,6 +103,24 @@ export const GuideScreen = () => {
       color: '#FF9800',
     },
     {
+      id: 'hajj_umrah_guide',
+      titleKey: 'hajj_umrah_guide',
+      descriptionKey: 'hajj_umrah_guide_desc',
+      icon: 'navigate',
+      screen: 'GuideDetail',
+      guideId: 'hajj_umrah_guide',
+      color: '#8BC34A',
+    },
+    {
+      id: 'friday_sermons',
+      titleKey: 'friday_sermons',
+      descriptionKey: 'friday_sermons_desc',
+      icon: 'mic',
+      screen: 'GuideDetail',
+      guideId: 'friday_sermons',
+      color: '#3F51B5',
+    },
+    {
       id: 'historic_mosques',
       titleKey: 'historic_mosques',
       descriptionKey: 'historic_mosques_desc',
@@ -119,6 +139,10 @@ export const GuideScreen = () => {
   ];
 
   const handleItemPress = (item: GuideItem) => {
+    if (item.guideId) {
+      navigation.navigate(item.screen as any, { guideId: item.guideId, title: t(item.titleKey) } as any);
+      return;
+    }
     navigation.navigate(item.screen as any);
   };
 

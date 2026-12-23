@@ -45,7 +45,7 @@ export const GuideDetailScreen = () => {
           </View>
           <View style={styles.content}>
             <Text style={[styles.errorText, { color: theme.textColor }]}>
-              Bu rehber içeriği henüz hazırlanmamış.
+              {t('guide_content_missing')}
             </Text>
           </View>
         </SafeAreaView>

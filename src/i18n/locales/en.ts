@@ -198,6 +198,11 @@ export default {
   beautiful_duas: 'Beautiful Duas',
   beautiful_duas_subtitle: 'Selected duas',
   historic_mosques: 'Historic Mosques of Istanbul',
+  hajj_umrah_guide: 'Hajj and Umrah Guide',
+  guide_content_missing: 'This guide has not been prepared yet.',
+  hajj_umrah_guide_desc: 'Ihram, tawaf and sa\'y step by step',
+  friday_sermons: 'Friday Sermons',
+  friday_sermons_desc: 'The importance and etiquette of Friday prayer',
   historic_tombs: 'Historic Shrines & Lodges',
   salawat_guide: 'Salawat',
   salawat_guide_desc: 'Salawat on the Prophet',
@@ -272,6 +277,7 @@ export default {
 
   // Quran translation language
   quran_translation_language: 'Translation Language',
+  quran_translation_credit: 'Translation: {{translator}}',
   quran_show_translation: 'Show Translation',
   quran_show_transliteration: 'Show Transliteration',
 

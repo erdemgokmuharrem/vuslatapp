@@ -81,6 +81,31 @@ export const fetchAyahsForSurah = async (surahId: number): Promise<Ayah[]> => {
 };
 
 /**
+ * Meal kaynaklari. Metinlerin tamami telifli oldugu icin mutercim adi hem meal
+ * dili secim ekraninda hem de okuma ekraninda gosteriliyor.
+ */
+export type TranslationCode = 'tr' | 'en' | 'de' | 'fr' | 'ru';
+
+export interface TranslationSource {
+  edition: string;
+  language: string;
+  translator: string;
+  flag: string;
+  short: string;
+}
+
+export const TRANSLATION_SOURCES: Record<TranslationCode, TranslationSource> = {
+  tr: { edition: 'tr.diyanet', language: 'Türkçe', translator: 'Diyanet İşleri Başkanlığı', flag: '🇹🇷', short: 'TR' },
+  en: { edition: 'en.sahih', language: 'English', translator: 'Sahih International', flag: '🇬🇧', short: 'EN' },
+  de: { edition: 'de.aburida', language: 'Deutsch', translator: 'Abu Rida Muhammad ibn Ahmad ibn Rassoul', flag: '🇩🇪', short: 'DE' },
+  fr: { edition: 'fr.hamidullah', language: 'Français', translator: 'Muhammad Hamidullah', flag: '🇫🇷', short: 'FR' },
+  ru: { edition: 'ru.kuliev', language: 'Русский', translator: 'Эльмир Кулиев', flag: '🇷🇺', short: 'RU' },
+};
+
+export const translationSource = (code: string): TranslationSource | undefined =>
+  TRANSLATION_SOURCES[code as TranslationCode];
+
+/**
  * Fetch translation for a specific surah
  */
 export const fetchTranslationForSurah = async (
@@ -96,17 +121,8 @@ export const fetchTranslationForSurah = async (
       return JSON.parse(cachedTranslation);
     }
     
-    // Determine edition based on language
-    let edition = 'en.sahih'; // Default to Sahih International (English)
-    if (language === 'tr') {
-      edition = 'tr.diyanet'; // Turkish — Diyanet
-    } else if (language === 'de') {
-      edition = 'de.aburida'; // German — Abu Rida
-    } else if (language === 'fr') {
-      edition = 'fr.hamidullah'; // French — Hamidullah
-    } else if (language === 'ru') {
-      edition = 'ru.kuliev'; // Russian — Kuliev
-    }
+    // Mutercim bilgisi TRANSLATION_SOURCES'ta; arayuz de ayni kaynaktan okuyor.
+    const edition = (translationSource(language) ?? TRANSLATION_SOURCES.en).edition;
     
     // Fetch from API if not cached
     const response = await fetch(`${API_BASE_URL}/surah/${surahId}/${edition}`);

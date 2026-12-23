@@ -196,6 +196,11 @@ export default {
   beautiful_duas: 'Schöne Gebete',
   beautiful_duas_subtitle: 'Ausgewählte Gebete',
   historic_mosques: 'Historische Moscheen Istanbuls',
+  hajj_umrah_guide: 'Hadsch- und Umra-Leitfaden',
+  guide_content_missing: 'Dieser Leitfaden wurde noch nicht erstellt.',
+  hajj_umrah_guide_desc: 'Ihram, Tawaf und Sa\'y Schritt für Schritt',
+  friday_sermons: 'Freitagspredigten',
+  friday_sermons_desc: 'Bedeutung und Etikette des Freitagsgebets',
   historic_tombs: 'Historische Grabstätten und Derwischkonvente',
   salawat_guide: 'Salawat',
   salawat_guide_desc: 'Salawat auf den Propheten',
@@ -270,6 +275,7 @@ export default {
 
   // Quran translation language
   quran_translation_language: 'Übersetzungssprache',
+  quran_translation_credit: 'Übersetzung: {{translator}}',
   quran_show_translation: 'Übersetzung anzeigen',
   quran_show_transliteration: 'Umschrift anzeigen',
 

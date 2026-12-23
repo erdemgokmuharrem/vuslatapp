@@ -193,6 +193,11 @@ export default {
   beautiful_duas: 'Güzel Dualar',
   beautiful_duas_subtitle: 'Seçilmiş dualar',
   historic_mosques: 'İstanbul\'un Tarihi Camileri',
+  hajj_umrah_guide: 'Hac ve Umre Rehberi',
+  guide_content_missing: 'Bu rehber içeriği henüz hazırlanmamış.',
+  hajj_umrah_guide_desc: 'İhram, tavaf ve sa\'y adım adım',
+  friday_sermons: 'Cuma Hutbeleri',
+  friday_sermons_desc: 'Cuma namazının önemi ve adabı',
   historic_tombs: 'Tarihi Türbe ve Tekkeler',
   salawat_guide: 'Salavatlar',
   salawat_guide_desc: 'Peygamberimize salavatlar',
@@ -268,6 +273,7 @@ export default {
 
   // Kuran meal dili
   quran_translation_language: 'Meal Dili',
+  quran_translation_credit: 'Meal: {{translator}}',
   quran_show_translation: 'Meali Göster',
   quran_show_transliteration: 'Okunuşu Göster',
 
