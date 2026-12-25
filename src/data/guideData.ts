@@ -215,8 +215,8 @@ export const guideData: { [key: string]: GuideContent } = {
 
   historic_mosques: {
     id: 'historic_mosques',
-    title: 'İstanbul\'un Tarihi Camileri',
-    content: 'Seçilmiş tarihi camiler, bulunduğunuz yere olan uzaklığıyla',
+    title: 'Türkiye\'nin Tarihi Camileri',
+    content: 'Türkiye\'den seçilmiş tarihi camiler, bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
         title: 'Liste',
@@ -224,7 +224,7 @@ export const guideData: { [key: string]: GuideContent } = {
       },
       {
         title: 'Cami Bilgileri',
-        content: 'Her cami için adres, telefon, namaz vakitleri ve özel programlar hakkında bilgi alabilirsiniz.'
+        content: 'Her cami için bulunduğu ilçe ve il, kısa bir tanıtım ve varsa telefon numarası gösterilir.'
       },
       {
         title: 'Yol Tarifi',

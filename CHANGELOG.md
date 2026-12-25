@@ -2,6 +2,62 @@
 
 ## 2026-12-25
 
+### The place lists more than doubled: 121 mosques, shrines and lodges
+
+`historicPlaces.ts` went from 54 records to **121** — 61 mosques, 56 shrines,
+4 dervish lodges — all geocoded against OpenStreetMap, none written by hand.
+
+- **Mosques now cover 20 provinces**, not just Istanbul. Edirne (Selimiye,
+  Üç Şerefeli, Eski Cami), Bursa (Ulu Cami, Yeşil, Emîr Sultan, Muradiye),
+  Konya, Ankara, and Divriği, Diyarbakır, Şanlıurfa, Mardin, Erzurum, Kayseri,
+  Amasya, Niğde, Manisa, İzmir, Antalya, Adana, Gaziantep, Trabzon, Kastamonu,
+  Malatya, Elazığ, Kütahya, Afyon.
+- **Ten shrines added**: Ertuğrul Gazi, Yıldırım Bayezid, Sokollu Mehmed Paşa,
+  Turhan Hatice Sultan, Gülbahar Hatun, Hz. Eyyûb, Ashâb-ı Kehf, Dede Korkut,
+  Pîr Sultan Abdal, Köprülü-era additions.
+- The screen is now **"Türkiye'nin Tarihi Camileri"** in all five languages;
+  it was "İstanbul'un…", which the wider list would have made false.
+
+### The three mosques were the only hand-written coordinates — not any more
+
+`gen_ts.py` held Sultanahmet, Süleymaniye and Fatih as literals, while the
+README claimed every coordinate came from OpenStreetMap. Mosques now go
+through the same geocoding and verification path as the shrines; only the two
+phone numbers stay hand-written, since OSM does not carry them.
+
+### Three fixes to the geocoding pipeline
+
+- **`expect` is now district-level.** Province alone is not enough: every
+  province has an "Ulu Camii". Province-level matching had silently picked the
+  mosque in Gürsu for Bursa Ulu Camii, Bünyan for Kayseri, Nizip for Gaziantep,
+  Arapgir for Malatya, Kocaköy for Diyarbakır and Akşehir for Konya Selimiye —
+  six wrong coordinates that would have sent people to the wrong town.
+- **Mosque candidates must be tagged as places of worship in OSM.** Bus stops
+  and tea gardens carry the mosque's name; in Edirne, "Üç Şerefeli Camii Çay
+  Bahçesi" was the first result for the mosque.
+- **A name with no distinguishing word must still resemble the OSM record.**
+  Previously the name check was skipped entirely for names like "Ulu Camii",
+  leaving the location filter alone to decide.
+- `geocode.py --slugs a,b,c` re-queries only those records and keeps the rest,
+  so fixing a handful no longer costs the full ~40-minute run.
+
+### Not in the list
+
+26 candidates are absent because OpenStreetMap has no record for them —
+Nuruosmaniye, Sokollu Mehmed Paşa (Kadırga), Konya Alâeddin, Erzurum Lala
+Mustafa Paşa, Safranbolu Köprülü, and 21 shrines. Their searches really did
+come back empty (confirmed against the HTTP responses, so this is not a silent
+network failure). Guessing coordinates would be worse than omitting them;
+`store-tools/places/README.md` lists each one.
+
+### Also
+
+- `guideData.ts` claimed each mosque entry shows "prayer times and special
+  programmes". It shows the district, a one-line note and sometimes a phone
+  number. Corrected.
+
+## 2026-12-25
+
 ### The map view is gone, and with it the Google Maps dependency
 
 Android's Google Maps SDK needs an API key, and Google issues one only to a
