@@ -216,7 +216,7 @@ export const guideData: { [key: string]: GuideContent } = {
   historic_mosques: {
     id: 'historic_mosques',
     title: 'İstanbul\'un Tarihi Camileri',
-    content: 'Seçilmiş tarihi camiler, haritada ve bulunduğunuz yere olan uzaklığıyla',
+    content: 'Seçilmiş tarihi camiler, bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
         title: 'Liste',
@@ -236,7 +236,7 @@ export const guideData: { [key: string]: GuideContent } = {
   historic_tombs: {
     id: 'historic_tombs',
     title: 'Tarihi Türbe ve Tekkeler',
-    content: 'Türkiye\'den seçilmiş türbe ve tekkeler, haritada ve bulunduğunuz yere olan uzaklığıyla',
+    content: 'Türkiye\'den seçilmiş türbe ve tekkeler, bulunduğunuz yere olan uzaklığıyla',
     sections: [
       {
         title: 'Türbe Ziyareti',

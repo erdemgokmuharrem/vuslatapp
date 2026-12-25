@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-25
+
+### The map view is gone, and with it the Google Maps dependency
+
+Android's Google Maps SDK needs an API key, and Google issues one only to a
+Cloud project with a billing account — a card on file — even though the usage
+itself is free (mobile maps without a map ID are unlimited and unbilled). The
+app owner chose not to put a card down, so the map view was removed instead.
+
+It was already secondary. Both screens defaulted to `showMap = false`, so they
+opened as a list; the map was behind an icon in the header.
+
+- `react-native-maps` removed from the dependencies. The JS bundle lost ~70 KB
+  and the Android build no longer links the Maps SDK at all — the generated
+  `AndroidManifest.xml` has no Maps entry of any kind.
+- `NearbyMosquesScreen` and `NearbyTombsScreen` lost the toggle, the map branch
+  and the map styles. The list is now the only view. Each row still shows the
+  distance and still has a **Yol Tarifi** button, which opens the phone's own
+  maps app through `Linking.openURL` — no key, no API call.
+- Every text that promised a map was corrected, since the listing has to match
+  what the app does (App Store 2.3): the in-app descriptions in five languages,
+  `guideData.ts`, the store full descriptions in five languages, the landing
+  page and the privacy policy.
+- Verified against the bundle: `haritada`, `Karte`, `carte`, `карте`,
+  `on the map`, `MapView` and `react-native-maps` all occur zero times.
+
 ## 2026-12-23
 
 ### Translators are credited while reading, not just in the picker

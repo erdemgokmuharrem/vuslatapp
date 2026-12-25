@@ -15,7 +15,6 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import IslamicBackground from '../components/common/IslamicBackground';
-import MapView, { Marker } from 'react-native-maps';
 
 import { RootStackParamList } from '../navigation/types';
 import { useThemeStore } from '../store/useThemeStore';
@@ -32,7 +31,6 @@ export const NearbyTombsScreen = () => {
   const [tombs, setTombs] = useState<PlaceOfWorship[]>([]);
   const [userLocation, setUserLocation] = useState<LocationCoords | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     loadNearbyTombs();
@@ -120,13 +118,7 @@ export const NearbyTombsScreen = () => {
           <Text style={[styles.title, { color: theme.textColor }]}>
             {t('historic_tombs')}
           </Text>
-          <TouchableOpacity onPress={() => setShowMap(!showMap)}>
-            <Ionicons 
-              name={showMap ? "list" : "map"} 
-              size={24} 
-              color={theme.primaryColor} 
-            />
-          </TouchableOpacity>
+          <View style={{ width: 24 }} />
         </View>
 
         {loading ? (
@@ -137,74 +129,43 @@ export const NearbyTombsScreen = () => {
             </Text>
           </View>
         ) : (
-          <>
-            {showMap && userLocation ? (
-              <View style={styles.mapContainer}>
-                <MapView
-                  style={styles.map}
-                  initialRegion={{
-                    latitude: userLocation.latitude,
-                    longitude: userLocation.longitude,
-                    latitudeDelta: 0.0922,
-                    longitudeDelta: 0.0421,
-                  }}
-                  showsUserLocation={true}
-                  showsMyLocationButton={true}
-                >
-                  {tombs.map((tomb) => (
-                    <Marker
-                      key={tomb.id}
-                      coordinate={tomb.coordinates}
-                      title={tomb.name}
-                      description={tomb.address}
-                    >
-                      <View style={[styles.markerContainer, { backgroundColor: theme.primaryColor }]}>
-                        <Ionicons name="home" size={20} color="white" />
-                      </View>
-                    </Marker>
-                  ))}
-                </MapView>
-              </View>
-            ) : (
-              <ScrollView 
-                style={styles.content}
-                showsVerticalScrollIndicator={false}
-              >
-                <View style={styles.infoCard}>
-                  <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
-                    {t('places_count', { count: tombs.length })}
-                    {'  ·  '}
-                    {userLocation ? t('places_with_distance') : t('places_enable_location')}
-                  </Text>
-                </View>
+          <ScrollView 
+            style={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.infoCard}>
+              <Text style={[styles.infoText, { color: theme.textColor + '80' }]}>
+                {t('places_count', { count: tombs.length })}
+                {'  ·  '}
+                {userLocation ? t('places_with_distance') : t('places_enable_location')}
+              </Text>
+            </View>
 
-                <View style={[styles.visitCard, { backgroundColor: theme.cardBackgroundColor }]}>
-                  <Text style={[styles.visitTitle, { color: theme.primaryColor }]}>
-                    {t('tomb_visit_etiquette')}
-                  </Text>
-                  <Text style={[styles.visitText, { color: theme.textColor }]}>
-                    {t('tomb_visit_etiquette_items')}
-                  </Text>
-                </View>
+            <View style={[styles.visitCard, { backgroundColor: theme.cardBackgroundColor }]}>
+              <Text style={[styles.visitTitle, { color: theme.primaryColor }]}>
+                {t('tomb_visit_etiquette')}
+              </Text>
+              <Text style={[styles.visitText, { color: theme.textColor }]}>
+                {t('tomb_visit_etiquette_items')}
+              </Text>
+            </View>
 
-                {tombs.map(renderTombItem)}
+            {tombs.map(renderTombItem)}
 
-                <TouchableOpacity
-                  style={[styles.refreshButton, { backgroundColor: theme.primaryColor }]}
-                  onPress={loadNearbyTombs}
-                >
-                  <Ionicons name="refresh" size={20} color="white" />
-                  <Text style={styles.refreshButtonText}>
-                    {t('refresh')}
-                  </Text>
-                </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.refreshButton, { backgroundColor: theme.primaryColor }]}
+              onPress={loadNearbyTombs}
+            >
+              <Ionicons name="refresh" size={20} color="white" />
+              <Text style={styles.refreshButtonText}>
+                {t('refresh')}
+              </Text>
+            </TouchableOpacity>
 
-                <Text style={[styles.attribution, { color: theme.textColor + '60' }]}>
-                  {t('osm_attribution')}
-                </Text>
-              </ScrollView>
-            )}
-          </>
+            <Text style={[styles.attribution, { color: theme.textColor + '60' }]}>
+              {t('osm_attribution')}
+            </Text>
+          </ScrollView>
         )}
       </SafeAreaView>
     </IslamicBackground>
@@ -351,23 +312,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 16,
     marginBottom: 8,
-  },
-  mapContainer: {
-    flex: 1,
-    margin: 16,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  map: {
-    flex: 1,
-  },
-  markerContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'white',
   },
 });
